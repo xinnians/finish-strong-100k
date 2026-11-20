@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 每個人只能讀寫自己的挑戰紀錄和照片
+    match /challenges/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+      match /photos/{date} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+  }
+}
