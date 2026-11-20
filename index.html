@@ -18,6 +18,7 @@
   --rule:rgba(29,43,38,.28);
   --red:#f0503c;
   --green:#00935a;
+  --green-text:#236448;
   --poster:"Anton","Arial Narrow",Impact,sans-serif;
   --hand:"LXGW WenKai TC","Klee One","BiauKai","DFKai-SB",serif;
   --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
@@ -26,59 +27,73 @@
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
 body::before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.5;mix-blend-mode:multiply;
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.32;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .15 0 0 0 0 .13 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 [hidden]{display:none!important}
-.wrap{max-width:1000px;margin:0 auto;padding:16px 18px 64px;display:flex;flex-direction:column;gap:36px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 18px 64px;display:flex;flex-direction:column;gap:32px}
 .colA,.colB{display:contents}
 .ticket{order:1}.intro{order:2}#logSec{order:3}#treeSec{order:4}#storySec{order:5}#daysSec{order:6}#wallSec{order:7}.foot{order:8}
 @media (min-width:900px){
   .wrap{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;align-items:start;padding-top:36px}
-  .colA,.colB{display:grid;gap:40px;min-width:0}
+  .colA,.colB{display:grid;gap:32px;min-width:0}
 }
 section,.intro{display:grid;gap:16px;min-width:0;scroll-margin-top:12px}
 
 /* ticket header */
 .ticket{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-top:4px solid var(--ink);border-bottom:2px dashed var(--ink);padding:8px 0 10px;margin-bottom:-12px}
 .no{display:flex;align-items:flex-end;gap:8px;font-family:var(--poster);line-height:.86}
-.no span{font-size:18px;color:var(--green);writing-mode:vertical-rl;letter-spacing:.08em;padding-bottom:4px}
+.no span{font-size:18px;color:var(--green-text);writing-mode:vertical-rl;letter-spacing:.08em;padding-bottom:4px}
 .no b{font-size:92px;font-weight:400;color:var(--red)}
 .no i{font-style:normal;font-size:28px;padding-bottom:4px}
 .meta{text-align:right;display:grid;gap:2px;padding-bottom:4px}
 .meta p{margin:0}
-.eyebrow{font-family:var(--poster);font-size:14px;letter-spacing:.08em;line-height:1.25}
-#countdown{font-size:14px;color:var(--soft)}
-
-h2{font-family:var(--body);font-weight:900;font-size:20px;margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.meta h1{margin:0;font-weight:900;font-size:clamp(22px,5vw,29px);letter-spacing:.02em;line-height:1.3}
+.dates{font-family:var(--poster);font-size:15px;letter-spacing:.05em}
+#countdown{font-size:13px;color:var(--soft)}
+h2{font-family:var(--body);font-weight:900;font-size:21px;margin:0;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;border-bottom:1px solid var(--rule);padding-bottom:8px}
 h2 small{font-weight:400;font-size:13px;color:var(--soft);text-align:right}
-
-/* intro */
-.intro{border:2px solid var(--ink);padding:14px 16px;gap:8px}
-.intro h2{border:0;padding:0;font-size:17px}
-.intro ol{margin:0;padding-left:1.3em;font-size:15px;display:grid;gap:2px}
+#logH{justify-content:flex-start}
+#logDate{margin-right:auto}
+.dayNav{display:flex;align-items:center;gap:12px}
+.dayNav .linkbtn{min-height:44px;font-weight:400}
+.intro{display:block}
+.intro summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.intro summary::-webkit-details-marker{display:none}
+.intro summary small{color:var(--soft);white-space:nowrap}
+.intro summary small::after{content:"＋";display:inline-block;margin-left:4px}
+.intro[open] summary small::after{content:"－"}
+.intro ol{margin:8px 0 0;padding:0 0 0 1.4em;font-size:15px;color:var(--soft)}
+.intro li+li{margin-top:5px}
+.formHint{font-size:14px;color:var(--soft);margin:0}
+#logForm{display:grid;gap:16px}
+#formNotice{margin:0;font-size:14px;color:var(--ink)}
+#formNotice:empty{display:none}
 
 /* fill-in form */
 .blank{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:18px}
-#km{width:132px;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:transparent;color:var(--red);font-family:var(--poster);font-size:52px;line-height:1;padding:0 4px 2px;text-align:center;font-variant-numeric:tabular-nums}
-#km::placeholder{color:var(--rule)}
+#km{width:132px;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--red);font-family:var(--poster);font-size:52px;line-height:1;padding:0 4px 2px;text-align:center;font-variant-numeric:tabular-nums}
+#km::placeholder{color:#73796f}
 .noteLabel{font-weight:700;font-size:18px;display:block;margin-bottom:2px}
 #thanks{
   display:block;width:100%;height:88px;resize:none;border:0;border-radius:0;padding:0 2px;color:var(--ink);
   font-family:var(--hand);font-weight:700;font-size:22px;line-height:44px;
   background:linear-gradient(transparent 42px,var(--rule) 42px) 0 0/100% 44px;
 }
-#thanks::placeholder{color:#9aa39c;font-weight:400}
-.thxPhoto{display:flex;gap:16px;align-items:center;margin-top:14px}
+#thanks::placeholder{color:#616e63;font-weight:400}
+.thxPhoto{display:flex;gap:16px;align-items:center;margin-top:4px}
 #thxThumb{width:84px;height:84px;object-fit:cover;border:6px solid #fff;outline:1px solid var(--rule);transform:rotate(-2deg);flex:none}
 .thxCtl{display:grid;gap:8px;flex:1;min-width:0}
 button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 .stampbtn{background:var(--red);color:var(--ink);border:2px solid var(--ink);padding:14px 18px;font-weight:900;font-size:17px;letter-spacing:.04em;width:100%}
 .stampbtn:hover{background:#f5634f}
-.stampbtn:active{transform:translate(1px,2px)}
-.stampbtn.done{background:transparent;color:var(--green);border-color:var(--green)}
+.stampbtn{transition:transform 100ms ease-out}
+.stampbtn:active{transform:translateY(1px);transition-duration:0ms}
+.stampbtn.done{background:transparent;color:var(--green-text);border-color:var(--green-text)}
 .plain,.filebtn{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:10px 14px;font-weight:700;font-size:15px;text-align:center;display:block;width:100%}
 .plain:hover,.filebtn:hover{background:rgba(29,43,38,.07)}
+.thxCtl .filebtn{position:relative;display:inline-flex;align-items:center;justify-self:start;min-height:44px;width:auto;border:0;padding:4px 2px;color:var(--green-text)}
+.thxCtl .filebtn:hover{background:transparent;text-decoration:underline}
 .linkbtn{background:none;border:0;padding:0;color:var(--soft);text-decoration:underline;font-size:13px;text-align:left}
 :focus-visible,.filebtn:focus-within,.seg label:focus-within span{outline:3px solid var(--green);outline-offset:2px}
 .msg{margin:0;font-size:13px;color:var(--soft);min-height:1.6em}
@@ -87,7 +102,9 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 .auth .plain{width:auto}
 
 /* tree */
-#tree{display:block;width:100%;max-width:400px;aspect-ratio:10/11;margin:0 auto;mix-blend-mode:multiply}
+.treeFigure{position:relative;width:100%;max-width:400px;margin:0 auto}
+#tree{display:block;width:100%;aspect-ratio:10/11;mix-blend-mode:multiply}
+#inkTarget{position:absolute;left:50%;width:2px;height:2px;pointer-events:none}
 .rows{display:grid;gap:6px;margin:0}
 .row{display:flex;align-items:baseline;gap:8px}
 .row dt{font-weight:700;font-size:14px}
@@ -96,12 +113,17 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 .row dd small{font-size:16px;color:var(--soft)}
 .next{margin:0;font-size:15px}
 .next strong{font-weight:900}
-.pace{margin:0;font-size:13px;color:var(--soft)}
-.inks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--soft)}
-.inks i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.inks .r i{background:var(--red)}.inks .g i{background:var(--green)}.inks .b i{background:#3a3524}.inks .m i{border:3px solid var(--ink)}
-.after{border:2px solid var(--green);padding:12px 14px;display:grid;gap:10px}
+.inks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--soft)}
+.inks li{display:flex;align-items:center;gap:5px}
+.inkKey{position:relative;display:inline-block;width:21px;height:18px}
+.inkKey::before,.inkKey::after{position:absolute;content:"";width:12px;height:12px;top:2px;border-radius:50%;mix-blend-mode:multiply}
+.run.inkKey::before{background:var(--red);left:1px}
+.thx.inkKey::after{background:var(--green);left:7px;top:4px}
+.after{border-left:2px solid var(--green-text);padding:2px 0 2px 12px;display:grid;justify-items:start;gap:3px}
 .after p{margin:0;font-weight:700}
+.after .linkbtn{min-height:36px}
+.after.gratitude p::before{content:"";display:inline-block;width:.8em;height:.8em;background:var(--green);border-radius:50%;margin-right:7px;animation:thankStamp 180ms ease-out}
+@keyframes thankStamp{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
 
 /* story */
 .stage{display:grid;place-items:center;padding:14px;border:2px solid var(--ink);background:#e7e1d3}
@@ -129,6 +151,7 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 .cell.thx::after{opacity:.9}
 .cell:nth-child(3n)::before{transform:translate(-1px,1px)}
 .cell:nth-child(4n+1)::after{transform:translate(1px,-2px)}
+.cell.rest::before{opacity:1;height:2px;width:24%;left:38%;top:58%;border-radius:0;background:var(--soft)}
 .cell.future{cursor:default}
 .cell.future em{color:#a9b0a8}
 .cell.sel{box-shadow:inset 0 0 0 3px var(--ink)}
@@ -145,7 +168,8 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 .note .t small{display:block;font-family:var(--body);font-weight:400;font-size:12px;color:var(--soft)}
 .note img{width:60px;height:60px;object-fit:cover;border:4px solid #fff;outline:1px solid var(--rule);transform:rotate(2deg)}
 .foot{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft);border-top:4px solid var(--ink);padding-top:10px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:360px){.no b{font-size:76px}.no{gap:5px}.ticket{gap:8px}.dayNav{gap:8px}.wrap{padding-inline:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.stampbtn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -154,24 +178,25 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
     <header class="ticket">
       <div class="no" aria-label="挑戰天數"><span>DAY</span><b id="dayNum">01</b><i>/36</i></div>
       <div class="meta">
-        <p class="eyebrow">FINISH THE<br>YEAR STRONG</p>
+        <h1>百公里聖誕樹</h1>
+        <p class="dates">11.20 — 12.25</p>
         <p id="countdown"></p>
       </div>
     </header>
 
-    <aside class="intro" id="intro" aria-labelledby="introH">
-      <h2 id="introH"><span>玩法</span><small>36 天・100 公里・36 聲謝謝</small></h2>
+    <details class="intro" id="intro">
+      <summary><span>每跑 1 公里，就在樹上蓋一個章。</span><small>玩法</small></summary>
       <ol>
-        <li>每天填跑了幾公里，寫下或拍下想謝謝的人事物，然後蓋章。</li>
-        <li>每 1 公里，樹上多一個紅章。蓋滿 100 個，樹頂的星星就是你的。</li>
-        <li>蓋完章可以做成限時動態，讓朋友看到你的進度。</li>
+        <li>36 天累積 100 公里，也記下 36 聲謝謝。</li>
+        <li>感謝可以用寫的，也可以用照片。樹上的粗圈是 25、50、75 公里。跑滿 100 公里，點亮樹頂的星星。</li>
+        <li>蓋完章可以做成限時動態，帶走今天的日票。</li>
       </ol>
-      <button class="linkbtn" type="button" id="introClose">知道了，收起來</button>
-    </aside>
+    </details>
 
     <section id="logSec" aria-labelledby="logH">
-      <h2 id="logH"><span id="logTitle">今天</span><small><span id="logDate"></span>　<button class="linkbtn" type="button" id="backToday" hidden>回到今天</button></small></h2>
-      <form id="logForm" novalidate style="display:grid;gap:18px">
+      <h2 id="logH" tabindex="-1"><span id="logTitle">今天</span><small id="logDate"></small><span class="dayNav"><button class="linkbtn" type="button" id="backToday" hidden>回到今天</button><button class="linkbtn" type="button" id="pickDay">補寫其他日</button></span></h2>
+      <form id="logForm" novalidate aria-describedby="formHint">
+        <p class="formHint" id="formHint">里程和感謝，可以只記一樣。</p>
         <div class="blank"><label for="km">跑了</label><input type="text" id="km" inputmode="decimal" autocomplete="off" placeholder="0.0"><span>公里</span></div>
         <div>
           <label class="noteLabel" for="thanks">想謝謝</label>
@@ -179,12 +204,13 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
           <div class="thxPhoto">
             <img id="thxThumb" alt="這一天的感謝照片" hidden>
             <div class="thxCtl">
-              <label class="filebtn" for="thxFile"><span id="thxFileLabel">用照片說謝謝</span><input class="sr" type="file" id="thxFile" accept="image/*"></label>
+              <label class="filebtn" for="thxFile"><span id="thxFileLabel">＋ 加照片</span><input class="sr" type="file" id="thxFile" accept="image/*"></label>
               <button class="linkbtn" type="button" id="thxClear" hidden>拿掉這張照片</button>
             </div>
           </div>
         </div>
         <button class="stampbtn" type="submit" id="stampBtn">蓋上今天的章</button>
+        <p id="formNotice" role="status"></p>
         <p class="msg" id="saveMsg" aria-live="polite"></p>
         <div class="auth" id="authBar" hidden>
           <span id="authName">登入後，紀錄會備份到雲端</span>
@@ -197,29 +223,30 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
     <section id="daysSec" aria-labelledby="daysH">
       <h2 id="daysH"><span>36 張日票</span><small>點一格補寫或修改</small></h2>
       <div class="strip" id="strip"></div>
+      <ul class="inks" aria-label="日票圖例">
+        <li><i aria-hidden="true" class="inkKey run"></i>跑步</li>
+        <li><i aria-hidden="true" class="inkKey thx"></i>感謝</li>
+        <li><i aria-hidden="true" class="inkKey run thx"></i>兩樣都有</li>
+      </ul>
     </section>
   </div>
 
   <div class="colB">
     <section id="treeSec" aria-labelledby="treeH">
       <h2 id="treeH"><span>你的樹</span><small>一個圈是 1 公里</small></h2>
-      <canvas id="tree" role="img" aria-label="一百個圓圈排成的聖誕樹，每跑 1 公里蓋一個紅章"></canvas>
+      <div class="treeFigure">
+        <canvas id="tree" role="img" aria-label="一百個圓圈排成的聖誕樹，每跑 1 公里蓋一個紅章"></canvas>
+        <span id="inkTarget" aria-hidden="true"></span>
+      </div>
       <div class="after" id="after" hidden>
         <p id="afterMsg" aria-live="polite"></p>
-        <button class="plain" type="button" id="toStory">做成限時動態</button>
+        <button class="linkbtn" type="button" id="toStory">做成限時動態</button>
       </div>
-      <dl class="rows">
+      <dl class="rows" id="treeTotals">
         <div class="row"><dt>累積里程</dt><dd><span id="kmTotal">0.0</span> <small>/ 100 KM</small></dd></div>
         <div class="row"><dt>說過的感謝</dt><dd><span id="thanksTotal">0</span> <small>/ 36</small></dd></div>
       </dl>
       <p class="next" id="next"></p>
-      <p class="pace" id="pace"></p>
-      <ul class="inks">
-        <li class="r"><i></i>紅色是跑步</li>
-        <li class="g"><i></i>綠色是感謝</li>
-        <li class="b"><i></i>疊在一起是兩樣都做到</li>
-        <li class="m"><i></i>粗圈是 25、50、75 公里</li>
-      </ul>
     </section>
 
     <section id="storySec" aria-labelledby="storyH">
@@ -235,7 +262,7 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
       <label class="filebtn" for="photo" id="photoPick" hidden><span id="photoLabel">選背景照片</span><input class="sr" type="file" id="photo" accept="image/*"></label>
       <label class="check"><input type="checkbox" id="showThanks" checked><span>圖上印出感謝的文字和照片</span></label>
       <div class="acts">
-        <button class="stampbtn" type="button" id="shareBtn" hidden>分享到限時動態</button>
+        <button class="plain" type="button" id="shareBtn" hidden>分享到限時動態</button>
         <button class="plain" type="button" id="dlBtn">儲存圖片</button>
       </div>
       <p class="msg" id="dlMsg" aria-live="polite"></p>
@@ -268,13 +295,17 @@ function labelOf(i){var d=dateOf(i);return (d.getMonth()+1)+"/"+d.getDate()}
 function rawToday(){var n=new Date();var m=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((m-START)/864e5)+1}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-function go(el){el.scrollIntoView({behavior:calm?"auto":"smooth",block:"start"})}
+var motionPreference=window.matchMedia("(prefers-reduced-motion: reduce)");
+function go(el,block){
+  el.scrollIntoView({behavior:motionPreference.matches?"instant":"smooth",block:block||"start"});
+}
 
 var state={entries:{}};
 var storageOk=true, cloud=null, cloudOn=false, chain=Promise.resolve();
 var imgs={}, imgFull=false, formImg=null;
 var today=clamp(rawToday(),1,DAYS), sel=today, shownKm=0, animId=0;
+var drafts=new Map(), photoJobs=new Map(), activeUid=null;
+var inkObserver=null;
 
 /* ---------- data ---------- */
 function clean(raw){
@@ -309,7 +340,7 @@ function pullCloudImg(k){
   return cloud.getImg(k).then(function(d){
     if(typeof d!=="string"||d.indexOf("data:image/")!==0)return;
     storeImg(k,d);
-    if(k===keyOf(sel)&&!formImg){formImg=d;showThumb();stampLabel()}
+    if(k===keyOf(sel)){fillForm()}
     renderWall();queueStory();
   }).catch(function(){});
 }
@@ -324,6 +355,11 @@ function syncNote(override){
   $("saveMsg").textContent=t;
 }
 function onUser(u){
+  var uid=u?u.uid:null;
+  if(activeUid!==null&&uid!==activeUid){
+    drafts.clear();photoJobs.clear();$("after").hidden=true;fillForm();
+  }
+  activeUid=uid;
   cloudOn=!!u;
   if(cloud.auth){
     $("authName").textContent=u?(u.name||"已登入"):"登入後，紀錄會備份到雲端";
@@ -341,7 +377,7 @@ function onUser(u){
     for(k in state.entries){
       if(!remote.entries[k]||state.entries[k].t>remote.entries[k].t){needPush=true;if(imgs[k])pushCloudImg(k)}
     }
-    if(changed){saveLocal();fillForm();render(false)}
+    if(changed){saveLocal();fillForm();render()}
     if(needPush)pushCloud();else syncNote();
     pull.reduce(function(p,key){return p.then(function(){return pullCloudImg(key)})},Promise.resolve());
   }).catch(function(){cloudOn=false;syncNote("讀不到雲端的紀錄，先用這個瀏覽器裡的。重新整理可以再試一次。")});
@@ -371,7 +407,17 @@ var SPOTS=(function(){
   for(r=13;r>=1;r--)for(c=0;c<r;c++)add(c-(r-1)/2,1.6+r-1);
   return p;
 })();
-function drawTree(ctx,cx,top,h,km){
+function inkSector(ctx,x,y,r,start,end){
+  ctx.beginPath();
+  if(end-start>=1){ctx.arc(x,y,r,0,Math.PI*2)}
+  else{
+    ctx.moveTo(x,y);
+    ctx.arc(x,y,r,(start*2-.5)*Math.PI,(end*2-.5)*Math.PI);
+    ctx.closePath();
+  }
+  ctx.fill();
+}
+function drawTree(ctx,cx,top,h,km,motion){
   var u=h/18.4,dx=u*1.12,r=u*0.33,i,p,x,y,a,mile;
   ctx.save();
   for(i=0;i<SPOTS.length;i++){
@@ -385,37 +431,74 @@ function drawTree(ctx,cx,top,h,km){
   for(i=0;i<10;i++){var ang=-Math.PI/2+i*Math.PI/5,rad=i%2?R*0.45:R;ctx[i?"lineTo":"moveTo"](sx+Math.cos(ang)*rad,sy+Math.sin(ang)*rad)}
   ctx.closePath();ctx.stroke();
   ctx.globalCompositeOperation="multiply";ctx.fillStyle=C.red;
-  if(km>=GOAL){ctx.globalAlpha=.92;ctx.fill()}
+  if(km>=GOAL){ctx.globalAlpha=motion?clamp((motion.elapsed-motion.end+150)/150,0,1)*.92:.92;ctx.fill()}
   for(i=0;i<SPOTS.length;i++){
     a=clamp(km-i,0,1);if(a<=0)break;
     p=SPOTS[i];x=cx+p.x*dx+p.jx*u;y=top+(p.y+0.5)*u+p.jy*u;
-    ctx.globalAlpha=p.a;ctx.beginPath();
-    if(a>=1)ctx.arc(x,y,r*1.08*p.s,0,6.2832);
-    else{ctx.moveTo(x,y);ctx.arc(x,y,r*1.08*p.s,-Math.PI/2,-Math.PI/2+6.2832*a);ctx.closePath()}
-    ctx.fill();
+    var radius=r*1.08*p.s;
+    var old=motion?clamp(motion.from-i,0,1):a;
+    ctx.globalAlpha=p.a;
+    if(old>0)inkSector(ctx,x,y,radius,0,old);
+    if(old<a){
+      var progress=clamp((motion.elapsed-(i-motion.first)*motion.gap)/180,0,1);
+      var eased=1-Math.pow(1-progress,3);
+      ctx.globalAlpha=p.a*eased;
+      inkSector(ctx,x,y,radius*(1+.06*(1-eased)),old,a);
+    }
   }
   ctx.restore();
 }
-function paintTree(km){
+function paintTree(km,motion){
   var cv=$("tree"),w=cv.clientWidth,h=cv.clientHeight;
   if(!w||!h)return;
   var dpr=Math.min(window.devicePixelRatio||1,3);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
   var ctx=cv.getContext("2d");
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  drawTree(ctx,w/2,h*0.02,h*0.96,km);
+  drawTree(ctx,w/2,h*0.02,h*0.96,km,motion);
 }
-function animateTree(to,delay){
+function settleTree(km){
   cancelAnimationFrame(animId);
-  var from=shownKm;
-  if(calm||Math.abs(to-from)<0.01){shownKm=to;paintTree(to);return}
-  var t0=performance.now()+(delay||0),dur=clamp(Math.abs(to-from)*170,350,1400);
-  (function step(now){
-    var k=clamp((now-t0)/dur,0,1);
-    shownKm=from+(to-from)*k;paintTree(shownKm);
-    if(k<1)animId=requestAnimationFrame(step);
-  })(performance.now());
+  if(inkObserver){inkObserver.disconnect();inkObserver=null}
+  shownKm=km;
+  paintTree(km);
 }
+function landStamps(from,to){
+  settleTree(from);
+  var first=Math.floor(from),last=Math.ceil(to)-1;
+  var gap=last>first?Math.min(60,180/(last-first)):0;
+  var duration=180+(last-first)*gap;
+  var marker=$("inkTarget"),p=SPOTS[first];
+  marker.style.top=(2+96*(p.y+.5)/18.4)+"%";
+  marker.style.left=(50+96*p.x*1.12*1.1/18.4)+"%";
+  var spot=marker.getBoundingClientRect();
+  var inView=spot.top>=0&&spot.bottom<=document.documentElement.clientHeight;
+  function play(){
+    shownKm=to;
+    if(motionPreference.matches){paintTree(to);return}
+    var started=performance.now();
+    function frame(now){
+      var elapsed=now-started;
+      if(elapsed>=duration){paintTree(to);return}
+      paintTree(to,{from:from,first:first,gap:gap,end:duration,elapsed:elapsed});
+      animId=requestAnimationFrame(frame);
+    }
+    animId=requestAnimationFrame(frame);
+  }
+  if(inView){play();return}
+  if(motionPreference.matches||!("IntersectionObserver" in window)){
+    play();go(marker,"center");return;
+  }
+  var observer=new IntersectionObserver(function(entries){
+    if(inkObserver!==observer||!entries.some(function(e){return e.isIntersecting}))return;
+    observer.disconnect();inkObserver=null;play();
+  });
+  inkObserver=observer;observer.observe(marker);
+  go(marker,"center");
+}
+motionPreference.addEventListener("change",function(){
+  if(motionPreference.matches)settleTree(Math.min(kmThrough(DAYS),GOAL));
+});
 
 /* ---------- form ---------- */
 function parseKm(){var raw=$("km").value.trim().replace(",",".");return raw===""?0:Number(raw)}
@@ -423,27 +506,37 @@ function showThumb(){
   var t=$("thxThumb");
   if(formImg){t.src=formImg;t.hidden=false}else{t.removeAttribute("src");t.hidden=true}
   $("thxClear").hidden=!formImg;
-  $("thxFileLabel").textContent=formImg?"換一張照片":"用照片說謝謝";
+  $("thxFileLabel").textContent=formImg?"換一張照片":"＋ 加照片";
 }
 function stampLabel(){
   var k=keyOf(sel),e=state.entries[k],b=$("stampBtn");
   var dirty=!e||parseKm()!==e.km||$("thanks").value.trim()!==e.thanks||(imgs[k]||null)!==formImg;
   b.textContent=!e?(sel===today?"蓋上今天的章":"補蓋這一天的章"):(dirty?"更新這一天的章":"這一天蓋過章了");
   b.classList.toggle("done",!!e&&!dirty);
+  b.disabled=photoJobs.has(k);
+}
+// Unstamped edits belong to their date and live only in the current page.
+function draftFor(k){
+  if(!drafts.has(k))drafts.set(k,{});
+  return drafts.get(k);
 }
 function fillForm(){
-  var e=entry(sel);
-  $("km").value=e.km?String(e.km):"";
-  $("thanks").value=e.thanks;
-  formImg=imgs[keyOf(sel)]||null;showThumb();
+  var k=keyOf(sel),e=entry(sel),draft=drafts.get(k)||{};
+  $("km").value=draft.km!==undefined?draft.km:(e.km?String(e.km):"");
+  $("thanks").value=draft.thanks!==undefined?draft.thanks:e.thanks;
+  formImg=draft.img!==undefined?draft.img:(imgs[k]||null);
+  showThumb();
   $("logTitle").textContent=sel===today?"今天":"第 "+sel+" 天";
-  $("logDate").textContent="DAY "+pad(sel)+"・"+labelOf(sel);
+  $("logDate").textContent=labelOf(sel);
   $("backToday").hidden=sel===today;
   stampLabel();
 }
 function pick(d,scroll){
   if(d>today||d<1)return;
-  sel=d;$("after").hidden=true;fillForm();render(false);
+  sel=d;$("after").hidden=true;
+  $("formNotice").textContent=photoJobs.has(keyOf(d))?"照片處理中…":"";
+  fillForm();render();
+  $("logH").focus({preventScroll:true});
   if(scroll)go($("logSec"));
 }
 function shrink(file){
@@ -460,32 +553,76 @@ function shrink(file){
     im.src=url;
   });
 }
-$("km").addEventListener("input",stampLabel);
-$("thanks").addEventListener("input",stampLabel);
+["km","thanks"].forEach(function(id){
+  $(id).addEventListener("input",function(){
+    draftFor(keyOf(sel))[id]=this.value;
+    $("after").hidden=true;$("formNotice").textContent="";
+    stampLabel();
+  });
+});
+$("pickDay").addEventListener("click",function(){
+  $("cell"+sel).focus({preventScroll:true});go($("daysSec"));
+});
 $("backToday").addEventListener("click",function(){pick(today,false)});
 $("thxFile").addEventListener("change",function(){
-  var f=this.files&&this.files[0],input=this;if(!f)return;
-  shrink(f).then(function(d){formImg=d;showThumb();stampLabel();queueStory();$("saveMsg").textContent="照片放上來了，蓋章後才會存起來。"},
-    function(){$("saveMsg").textContent="這張照片讀不出來，換一張 JPG 或 PNG 試試。"}).then(function(){input.value=""});
+  var file=this.files&&this.files[0];if(!file)return;
+  this.value="";
+  var k=keyOf(sel),job=shrink(file);
+  photoJobs.set(k,job);stampLabel();
+  $("after").hidden=true;$("formNotice").textContent="照片處理中…";
+  job.then(function(data){
+    if(photoJobs.get(k)!==job)return;
+    photoJobs.delete(k);draftFor(k).img=data;
+    if(k===keyOf(sel)){
+      fillForm();queueStory();
+      $("formNotice").textContent="照片放上來了，蓋章後才會存起來。";
+    }
+  },function(){
+    if(photoJobs.get(k)!==job)return;
+    photoJobs.delete(k);
+    if(k===keyOf(sel)){
+      stampLabel();$("formNotice").textContent="這張照片讀不出來，換一張 JPG 或 PNG 試試。";
+    }
+  });
 });
-$("thxClear").addEventListener("click",function(){formImg=null;showThumb();stampLabel();queueStory();$("saveMsg").textContent="照片拿掉了，蓋章後才會生效。"});
+$("thxClear").addEventListener("click",function(){
+  var k=keyOf(sel);
+  photoJobs.delete(k);draftFor(k).img=null;formImg=null;
+  showThumb();stampLabel();queueStory();$("after").hidden=true;
+  $("formNotice").textContent="照片拿掉了，蓋章後才會生效。";
+});
 $("logForm").addEventListener("submit",function(ev){
   ev.preventDefault();
-  var km=parseKm();
-  if(!isFinite(km)||km<0||km>GOAL){$("saveMsg").textContent="公里數請填 0 到 100 之間的數字，例如 3.2。";$("km").focus();return}
+  var k=keyOf(sel),km=parseKm(),thanks=$("thanks").value.trim().slice(0,72);
+  var draft=drafts.get(k)||{},hasImg=draft.img!==undefined?!!draft.img:(!!formImg||entry(sel).img);
+  if(photoJobs.has(k))return;
+  if(!isFinite(km)||km<0||km>GOAL){
+    $("formNotice").textContent="公里數請填 0 到 100 之間的數字，例如 3.2。";$("km").focus();return;
+  }
   km=Math.round(km*100)/100;
-  var k=keyOf(sel),before=kmThrough(DAYS),imgChanged=formImg!==(imgs[k]||null);
+  if(!km&&!thanks&&!hasImg){
+    $("formNotice").textContent="填一段里程、寫一句謝謝，或加張照片，就能蓋章。";
+    $("km").focus();return;
+  }
+  var before=kmThrough(DAYS),imgChanged=draft.img!==undefined&&(formImg!==(imgs[k]||null)||hasImg!==entry(sel).img);
   if(imgChanged)storeImg(k,formImg);
-  state.entries[k]={km:km,thanks:$("thanks").value.trim().slice(0,72),t:Date.now(),img:!!formImg};
-  saveLocal();
-  var total=kmThrough(DAYS),gain=total-before,hit=null,i;
-  for(i=0;i<STOPS.length;i++)if(before<STOPS[i][0]&&total>=STOPS[i][0])hit=STOPS[i];
-  $("afterMsg").textContent=(hit?"到「"+hit[1]+"」了，"+hit[0]+" 公里。":(gain>0?"蓋好了，樹上多了 "+gain.toFixed(1)+" 公里。":"蓋好了。"))+(thanked(sel)?"今天的謝謝也記下了。":"");
-  $("after").hidden=false;
-  render(false,true);stampLabel();
+  state.entries[k]={km:km,thanks:thanks,t:Date.now(),img:hasImg};
+  drafts.delete(k);saveLocal();$("formNotice").textContent="";
+  var total=kmThrough(DAYS),gain=total-before,from=Math.min(before,GOAL),to=Math.min(total,GOAL);
+  var hit=STOPS.filter(function(stop){return before<stop[0]&&total>=stop[0]}).pop();
+  var added=to>from;
+  var msg=hit?"到「"+hit[1]+"」了，"+hit[0]+" 公里。":
+    (gain>0?labelOf(sel)+" 多記了 "+Number(gain.toFixed(2))+" 公里。":"");
+  if(thanked(sel))msg+=(msg?" ":"")+labelOf(sel)+" 的謝謝，記下了。";
+  if(!msg)msg=labelOf(sel)+" 的里程已記下。";
+  var after=$("after");
+  after.hidden=true;
+  (added?$("treeTotals"):$("saveMsg")).before(after);
+  after.classList.toggle("gratitude",!added&&thanked(sel));
+  $("afterMsg").textContent=msg;after.hidden=false;
+  render(added);stampLabel();
   if(cloudOn){if(imgChanged)pushCloudImg(k);pushCloud()}else syncNote();
-  go($("treeSec"));
-  animateTree(Math.min(total,GOAL),calm?0:450);
+  if(added)landStamps(from,to);
 });
 $("toStory").addEventListener("click",function(){go($("storySec"))});
 
@@ -518,7 +655,7 @@ function renderWall(){
   $("wallCount").textContent=n?n+" 天有紀錄，點一則可以修改":"";
 }
 $("wall").addEventListener("click",function(ev){var t=ev.target.closest(".note");if(t)pick(Number(t.dataset.day),true)});
-function render(animate,holdTree){
+function render(holdTree){
   var total=kmThrough(DAYS),raw=rawToday(),left=DAYS-raw,i;
   $("dayNum").textContent=pad(today);
   $("countdown").textContent=raw<1?"11/20 起跑":(left>0?"離聖誕節還有 "+left+" 天":(left===0?"今天是聖誕節":"36 天跑完了"));
@@ -527,23 +664,22 @@ function render(animate,holdTree){
   var nx=$("next"),stop=null;nx.textContent="";
   for(i=0;i<STOPS.length;i++)if(total<STOPS[i][0]){stop=STOPS[i];break}
   if(stop){
-    var s=document.createElement("strong");s.textContent="下一站「"+stop[1]+"」："+stop[0]+" 公里。";
-    nx.appendChild(s);nx.appendChild(document.createTextNode("還差 "+(stop[0]-total).toFixed(1)+" 公里。"));
+    var remaining=Number((stop[0]-total).toFixed(2));
+    if(stop[0]===9)nx.textContent=total===0?"跑滿 9 公里，樹幹就蓋滿了。":"再跑 "+remaining+" 公里，樹幹就蓋滿了。";
+    else nx.textContent="再跑 "+remaining+" 公里，到下一站「"+stop[1]+"」。";
   }else nx.textContent="100 公里到手，樹頂的星星是你的了。";
-  var target=GOAL*today/DAYS,diff=total-target;
-  $("pace").textContent=total>=GOAL?"":"平均每天 2.8 公里的話，今天該到 "+target.toFixed(1)+" 公里。"+(diff>=0?"你超前 "+diff.toFixed(1)+" 公里。":"目前差 "+(-diff).toFixed(1)+" 公里，還追得上。");
+  $("tree").setAttribute("aria-label","聖誕樹已蓋 "+Number(Math.min(total,GOAL).toFixed(2))+" 公里，目標 100 公里。");
   for(i=1;i<=DAYS;i++){
     var e=entry(i),run=e.km>0,thx=thanked(i),c=$("cell"+i);
-    c.className="cell"+(run?" run":"")+(thx?" thx":"")+(i>today?" future":"")+(i===sel?" sel":"")+(i===DAYS?" xmas":"");
+    var rest=!!state.entries[keyOf(i)]&&!run&&!thx;
+    c.className="cell"+(rest?" rest":"")+(run?" run":"")+(thx?" thx":"")+(i>today?" future":"")+(i===sel?" sel":"")+(i===DAYS?" xmas":"");
     c.disabled=i>today;
-    c.setAttribute("aria-label","第 "+i+" 天 "+labelOf(i)+"，"+(run&&thx?"跑步和感謝都有":run?"只有跑步":thx?"只有感謝":"還沒紀錄"));
+    c.setAttribute("aria-label","第 "+i+" 天 "+labelOf(i)+"，"+(run&&thx?"跑步和感謝都有":run?"只有跑步":thx?"只有感謝":rest?"休息日":"還沒紀錄"));
     if(i===sel)c.setAttribute("aria-current","true");else c.removeAttribute("aria-current");
   }
   $("storyDay").textContent="DAY "+pad(sel)+"・"+labelOf(sel);
   renderWall();
-  if(!holdTree){
-    if(animate)animateTree(Math.min(total,GOAL));else{cancelAnimationFrame(animId);shownKm=Math.min(total,GOAL);paintTree(shownKm)}
-  }
+  if(!holdTree)settleTree(Math.min(total,GOAL));
   queueStory();
 }
 
@@ -738,13 +874,14 @@ $("dlBtn").addEventListener("click",function(){
 });
 
 /* ---------- intro ---------- */
-function introSeen(){try{return localStorage.getItem(KEY+"-intro")==="1"}catch(e){return false}}
-$("intro").hidden=introSeen();
-$("introClose").addEventListener("click",function(){$("intro").hidden=true;try{localStorage.setItem(KEY+"-intro","1")}catch(e){}});
-$("introOpen").addEventListener("click",function(){$("intro").hidden=false;go($("intro"))});
+$("introOpen").addEventListener("click",function(){
+  $("intro").open=true;
+  $("intro").querySelector("summary").focus({preventScroll:true});
+  go($("intro"));
+});
 
 /* ---------- boot ---------- */
-loadLocal();buildStrip();fillForm();setTpl("paper");render(false);syncNote();initCloud();
+loadLocal();buildStrip();fillForm();setTpl("paper");render();syncNote();initCloud();
 var rz=0;
 window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){paintTree(shownKm)},80)});
 })();

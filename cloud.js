@@ -26,7 +26,7 @@ if (firebaseConfig && firebaseConfig.apiKey) {
     auth: true,
     savedText: "已備份到雲端，換裝置登入就看得到。",
     onUser(cb) {
-      authMod.onAuthStateChanged(auth, (u) => cb(u ? { name: u.displayName || u.email || "" } : null));
+      authMod.onAuthStateChanged(auth, (u) => cb(u ? { uid: u.uid, name: u.displayName || u.email || "" } : null));
     },
     signIn() {
       return authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
