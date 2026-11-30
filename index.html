@@ -112,7 +112,7 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 .row dd{order:2;margin:0;font-family:var(--poster);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 .row dd small{font-size:16px;color:var(--soft)}
 .next{margin:0;font-size:15px}
-.next strong{font-weight:900}
+.next strong{font-weight:700}
 .inks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--soft)}
 .inks li{display:flex;align-items:center;gap:5px}
 .inkKey{position:relative;display:inline-block;width:21px;height:18px}
@@ -144,6 +144,7 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 .strip{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border-top:1px dashed var(--ink);border-left:1px dashed var(--ink)}
 .cell{position:relative;aspect-ratio:1;background:transparent;border:0;border-right:1px dashed var(--ink);border-bottom:1px dashed var(--ink);padding:0;color:var(--ink)}
 .cell em{position:absolute;top:1px;left:3px;font-style:normal;font-family:var(--poster);font-size:11px;line-height:1.2}
+@media (max-width:599px){.strip{grid-template-columns:repeat(6,minmax(0,1fr))}.cell em{font-size:13px}}
 .cell::before,.cell::after{content:"";position:absolute;width:46%;aspect-ratio:1;border-radius:50%;top:38%;mix-blend-mode:multiply;opacity:0}
 .cell::before{left:16%;background:var(--red)}
 .cell::after{left:38%;background:var(--green);top:42%}
@@ -188,7 +189,7 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
       <summary><span>每跑 1 公里，就在樹上蓋一個章。</span><small>玩法</small></summary>
       <ol>
         <li>36 天累積 100 公里，也記下 36 聲謝謝。</li>
-        <li>感謝可以用寫的，也可以用照片。樹上的粗圈是 25、50、75 公里。跑滿 100 公里，點亮樹頂的星星。</li>
+        <li>感謝可以用寫的，也可以用照片。樹上的金鈴是 25、50、75 公里。跑滿 100 公里，點亮樹頂的星星。</li>
         <li>蓋完章可以做成限時動態，帶走今天的日票。</li>
       </ol>
     </details>
@@ -233,9 +234,9 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 
   <div class="colB">
     <section id="treeSec" aria-labelledby="treeH">
-      <h2 id="treeH"><span>你的樹</span><small>一個圈是 1 公里</small></h2>
+      <h2 id="treeH"><span>你的樹</span><small>一格 1 公里・金鈴是里程碑</small></h2>
       <div class="treeFigure">
-        <canvas id="tree" role="img" aria-label="一百個圓圈排成的聖誕樹，每跑 1 公里蓋一個紅章"></canvas>
+        <canvas id="tree" role="img" aria-label="一百格排成的聖誕樹，每跑 1 公里蓋一個紅章，25、50、75 公里是金鈴"></canvas>
         <span id="inkTarget" aria-hidden="true"></span>
       </div>
       <div class="after" id="after" hidden>
@@ -417,12 +418,49 @@ function inkSector(ctx,x,y,r,start,end){
   }
   ctx.fill();
 }
+var MILE={24:1,49:1,74:1},BELL_NAME={25:"第一個金鈴",50:"第二個金鈴",75:"第三個金鈴"};
+function bellPath(c,x,y,s){
+  c.beginPath();c.moveTo(x-s*.32,y-s*.72);c.quadraticCurveTo(x,y-s*1.08,x+s*.32,y-s*.72);
+  c.bezierCurveTo(x+s*.52,y-s*.42,x+s*.46,y+s*.22,x+s*.92,y+s*.52);c.quadraticCurveTo(x+s*.98,y+s*.6,x+s*.9,y+s*.66);
+  c.quadraticCurveTo(x,y+s*.82,x-s*.9,y+s*.66);c.quadraticCurveTo(x-s*.98,y+s*.6,x-s*.92,y+s*.52);
+  c.bezierCurveTo(x-s*.46,y+s*.22,x-s*.52,y-s*.42,x-s*.32,y-s*.72);c.closePath();
+}
+function bellBow(c,x,y,w){
+  c.fillStyle="#f0503c";c.strokeStyle="#ad3228";c.lineWidth=Math.max(.45,w*.05);c.lineJoin="round";
+  c.beginPath();c.moveTo(x,y);c.lineTo(x-w*.42,y+w*.78);c.lineTo(x-w*.16,y+w*.66);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.moveTo(x,y);c.lineTo(x+w*.42,y+w*.78);c.lineTo(x+w*.16,y+w*.66);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-w*.95,y-w*.7,x-w*1.05,y+w*.45,x,y);c.fill();c.stroke();
+  c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+w*.95,y-w*.7,x+w*1.05,y+w*.45,x,y);c.fill();c.stroke();
+  c.beginPath();c.arc(x,y,w*.17,0,6.2832);c.fill();c.stroke();
+}
+function bellSpark(c,x,y,s){
+  c.fillStyle="#e9b23a";c.beginPath();c.moveTo(x,y-s);c.quadraticCurveTo(x,y,x+s,y);c.quadraticCurveTo(x,y,x,y+s);
+  c.quadraticCurveTo(x,y,x-s,y);c.quadraticCurveTo(x,y,x,y-s);c.fill();
+}
+function goldBell(c,x,y,r,u,fill,oldFill,ease){
+  var s=r*1.50;y+=s*.06;c.lineJoin="round";
+  if(fill<1||ease<1){
+    c.save();c.setLineDash([Math.max(2,u*.13),Math.max(1.5,u*.09)]);c.lineWidth=Math.max(1,u*.055);c.strokeStyle="#a17a2e";
+    bellPath(c,x,y,s);c.stroke();c.setLineDash([]);c.beginPath();c.arc(x,y-s*1.02,s*.12,0,6.2832);c.stroke();c.restore();
+    var redFill=fill<1?oldFill+(fill-oldFill)*ease:oldFill;
+    if(redFill>0){c.save();bellPath(c,x,y,s);c.clip();c.globalCompositeOperation="multiply";c.globalAlpha=.85*(fill<1?1:1-ease);c.fillStyle=C.red;inkSector(c,x,y,s*1.1,0,redFill);c.restore()}
+  }
+  if(fill<1)return;
+  c.save();c.globalAlpha=ease;
+  var scale=1+.06*(1-ease);c.translate(x,y);c.scale(scale,scale);c.translate(-x,-y);
+  var g=c.createLinearGradient(x-s,0,x+s,0);g.addColorStop(0,"#c28b2c");g.addColorStop(.45,"#f2d078");g.addColorStop(1,"#d5a03a");
+  c.fillStyle=g;bellPath(c,x,y,s);c.fill();c.lineWidth=Math.max(.75,u*.04);c.strokeStyle="#92631e";c.stroke();
+  c.fillStyle="#8a5a12";c.beginPath();c.arc(x,y+s*.8,s*.15,0,6.2832);c.fill();
+  c.fillStyle="rgba(255,255,255,.6)";c.beginPath();c.ellipse(x-s*.3,y-s*.22,s*.08,s*.3,.25,0,6.2832);c.fill();
+  bellBow(c,x,y-s*.92,s*.68);bellSpark(c,x+s*.98,y-s*.78,s*.20);
+  c.restore();
+}
 function drawTree(ctx,cx,top,h,km,motion){
-  var u=h/18.4,dx=u*1.12,r=u*0.33,i,p,x,y,a,mile;
+  var u=h/18.4,dx=u*1.12,r=u*0.33,i,p,x,y,a;
   ctx.save();
   for(i=0;i<SPOTS.length;i++){
-    p=SPOTS[i];mile=i===24||i===49||i===74;
-    ctx.lineWidth=Math.max(1,u*(mile?0.17:0.085));ctx.strokeStyle=mile?C.ink:C.green;
+    p=SPOTS[i];if(MILE[i])continue;
+    ctx.lineWidth=Math.max(1,u*0.085);ctx.strokeStyle=C.green;
     ctx.beginPath();ctx.arc(cx+p.x*dx,top+(p.y+0.5)*u,r,0,6.2832);ctx.stroke();
   }
   ctx.lineWidth=Math.max(1,u*0.085);ctx.strokeStyle=C.green;
@@ -434,6 +472,7 @@ function drawTree(ctx,cx,top,h,km,motion){
   if(km>=GOAL){ctx.globalAlpha=motion?clamp((motion.elapsed-motion.end+150)/150,0,1)*.92:.92;ctx.fill()}
   for(i=0;i<SPOTS.length;i++){
     a=clamp(km-i,0,1);if(a<=0)break;
+    if(MILE[i])continue;
     p=SPOTS[i];x=cx+p.x*dx+p.jx*u;y=top+(p.y+0.5)*u+p.jy*u;
     var radius=r*1.08*p.s;
     var old=motion?clamp(motion.from-i,0,1):a;
@@ -447,6 +486,11 @@ function drawTree(ctx,cx,top,h,km,motion){
     }
   }
   ctx.restore();
+  for(var mi in MILE){
+    mi=+mi;p=SPOTS[mi];var fill=clamp(km-mi,0,1),oldFill=motion?clamp(motion.from-mi,0,1):fill,ease=1;
+    if(motion&&oldFill<fill)ease=1-Math.pow(1-clamp((motion.elapsed-(mi-motion.first)*motion.gap)/180,0,1),3);
+    ctx.save();goldBell(ctx,cx+p.x*dx,top+(p.y+0.5)*u,r,u,fill,oldFill,ease);ctx.restore();
+  }
 }
 function paintTree(km,motion){
   var cv=$("tree"),w=cv.clientWidth,h=cv.clientHeight;
@@ -612,7 +656,11 @@ $("logForm").addEventListener("submit",function(ev){
   var total=kmThrough(DAYS),gain=total-before,from=Math.min(before,GOAL),to=Math.min(total,GOAL);
   var hit=STOPS.filter(function(stop){return before<stop[0]&&total>=stop[0]}).pop();
   var added=to>from;
-  var msg=hit?"到「"+hit[1]+"」了，"+hit[0]+" 公里。":
+  var bells=STOPS.filter(function(stop){return BELL_NAME[stop[0]]&&before<stop[0]&&total>=stop[0]});
+  var msg=hit&&hit[0]===GOAL?"100 公里！金鈴集齊，樹頂的星星亮了。":
+    bells.length>1?"收下 "+bells.map(function(b){return b[0]}).join("、")+" 公里的金鈴了。":
+    bells.length?bells[0][0]+" 公里！"+BELL_NAME[bells[0][0]]+"掛上去了。":
+    hit?"到「"+hit[1]+"」了，"+hit[0]+" 公里。":
     (gain>0?labelOf(sel)+" 多記了 "+Number(gain.toFixed(2))+" 公里。":"");
   if(thanked(sel))msg+=(msg?" ":"")+labelOf(sel)+" 的謝謝，記下了。";
   if(!msg)msg=labelOf(sel)+" 的里程已記下。";
@@ -667,9 +715,15 @@ function render(holdTree){
   if(stop){
     var remaining=Number((stop[0]-total).toFixed(2));
     if(stop[0]===9)nx.textContent=total===0?"跑滿 9 公里，樹幹就蓋滿了。":"再跑 "+remaining+" 公里，樹幹就蓋滿了。";
-    else nx.textContent="再跑 "+remaining+" 公里，到下一站「"+stop[1]+"」。";
+    else if(stop[0]===GOAL)nx.textContent="再跑 "+remaining+" 公里，點亮樹頂的星星。";
+    else{
+      var distance=document.createElement("strong");distance.textContent=remaining+" 公里";
+      nx.appendChild(document.createTextNode("再跑 "));nx.appendChild(distance);
+      nx.appendChild(document.createTextNode("，收下"+BELL_NAME[stop[0]]+"（"+stop[0]+" 公里）。"));
+    }
   }else nx.textContent="100 公里到手，樹頂的星星是你的了。";
-  $("tree").setAttribute("aria-label","聖誕樹已蓋 "+Number(Math.min(total,GOAL).toFixed(2))+" 公里，目標 100 公里。");
+  var bellCount=STOPS.filter(function(s){return BELL_NAME[s[0]]&&total>=s[0]}).length;
+  $("tree").setAttribute("aria-label","聖誕樹已蓋 "+Number(Math.min(total,GOAL).toFixed(2))+" 公里，目標 100 公里。"+(bellCount?"已收下 "+bellCount+" 個金鈴。":""));
   for(i=1;i<=DAYS;i++){
     var e=entry(i),run=e.km>0,thx=thanked(i),c=$("cell"+i);
     var rest=!!state.entries[keyOf(i)]&&!run&&!thx;
@@ -719,7 +773,7 @@ function receipt(ctx,x1,x2,y,label,value,unit){
   ctx.save();ctx.globalAlpha=.4;dashed(ctx,x1+lw+18,x2-uw-vw-32,y-8,[3,9],3);ctx.restore();
   ctx.textAlign="left";
 }
-function noteText(e,show){var t=e.thanks.trim();if(!show&&(t||e.img))return "今天也好好說了一聲謝謝";return t||(e.img?"":"這一天的感謝還沒寫")}
+function noteText(e,show){var t=e.thanks.trim();if(!show&&(t||e.img))return "今天也好好說了一聲謝謝";return t||(e.img?"":"留一格，給今天的小小美好")}
 function viewOf(day,timg){var e=entry(day);return {km:e.km,thanks:e.thanks,img:e.img||!!timg}}
 function thanksImgEl(k){
   var src=k===keyOf(sel)?formImg:imgs[k];if(!src)return Promise.resolve(null);
@@ -777,8 +831,13 @@ function drawLabel(ctx,day,show,timg){
   ctx.font="400 34px "+POSTER;ctx.fillStyle=C.soft;ctx.fillText("/ 100 KM",L+vw+14,304);
   var uw=ctx.measureText("/ 100 KM").width;
   if(e.km>0){ctx.font="400 46px "+POSTER;ctx.fillStyle=C.red;ctx.fillText("+"+e.km.toFixed(1),L+vw+uw+40,304)}
-  drawTree(ctx,BW-176,34,300,Math.min(cum,GOAL));
-  dashed(ctx,L,R,346,[14,10],3);
+  drawTree(ctx,BW-176,24,300,Math.min(cum,GOAL));
+  var got=STOPS.filter(function(s){return BELL_NAME[s[0]]&&cum>=s[0]}).map(function(s){return s[0]});
+  if(got.length){
+    var summary="已收下 "+got.join("・")+" KM 金鈴";
+    ctx.font="700 32px "+BODY;ctx.fillStyle="#8a5a12";ctx.textAlign="right";ctx.fillText(summary,R,358);ctx.textAlign="left";
+    dashed(ctx,L,R-ctx.measureText(summary).width-18,346,[14,10],3);
+  }else dashed(ctx,L,R,346,[14,10],3);
   ctx.font="900 30px "+BODY;ctx.fillStyle=C.green;ctx.fillText("想謝謝",L,398);
   var tw=R-L;
   if(timg&&show){snapshot(ctx,timg,R-128,374,120,0.04);tw=R-L-160}
@@ -812,7 +871,7 @@ function drawStory(day,show,timg){
 }
 function fontsReady(day){
   if(!document.fonts||!document.fonts.load)return Promise.resolve();
-  var t=entry(day).thanks+$("thanks").value+"今天也好好說了一聲謝這的感還沒寫想累積里程休息離聖誕節有快樂你照片會放在裡";
+  var t=entry(day).thanks+$("thanks").value+"今天也好好說了一聲謝這的感還沒寫想累積里程休息離聖誕節有快樂你照片會放在裡留格給小美金鈴已收下";
   var all=Promise.all([
     document.fonts.load("400 100px 'Anton'","DAY 0123456789 FINISH KM"),
     document.fonts.load("700 62px 'LXGW WenKai TC'",t),
