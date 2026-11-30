@@ -600,7 +600,8 @@ $("logForm").addEventListener("submit",function(ev){
     $("formNotice").textContent="公里數請填 0 到 100 之間的數字，例如 3.2。";$("km").focus();return;
   }
   km=Math.round(km*100)/100;
-  if(!km&&!thanks&&!hasImg){
+  // Only a brand-new stamp needs content; an existing one may be cleared (it becomes a rest day).
+  if(!km&&!thanks&&!hasImg&&!state.entries[k]){
     $("formNotice").textContent="填一段里程、寫一句謝謝，或加張照片，就能蓋章。";
     $("km").focus();return;
   }
