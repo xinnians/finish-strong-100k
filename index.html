@@ -188,7 +188,7 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
       <summary><span>每跑 1 公里，就在樹上蓋一個章。</span><small>玩法</small></summary>
       <ol>
         <li>36 天累積 100 公里，也記下 36 聲謝謝。</li>
-        <li>感謝可以用寫的，也可以用照片。樹上的粗圈是 25、50、75 公里。跑滿 100 公里，點亮樹頂的星星。</li>
+        <li>感謝可以用寫的，也可以用照片。樹上掛著三個鈴鐺，跑到 25、50、75 公里會一個個響起。跑滿 100 公里，點亮樹頂的星星。</li>
         <li>蓋完章可以做成限時動態，帶走今天的日票。</li>
       </ol>
     </details>
@@ -235,7 +235,7 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
     <section id="treeSec" aria-labelledby="treeH">
       <h2 id="treeH"><span>你的樹</span><small>一個圈是 1 公里</small></h2>
       <div class="treeFigure">
-        <canvas id="tree" role="img" aria-label="一百個圓圈排成的聖誕樹，每跑 1 公里蓋一個紅章"></canvas>
+        <canvas id="tree" role="img" aria-label="一百個圓圈排成的聖誕樹，每跑 1 公里蓋一個紅章，25、50、75 公里掛著鈴鐺"></canvas>
         <span id="inkTarget" aria-hidden="true"></span>
       </div>
       <div class="after" id="after" hidden>
@@ -282,7 +282,15 @@ button,.filebtn{font:inherit;cursor:pointer;border-radius:0}
 (function(){
 "use strict";
 var START=new Date(2026,10,20), DAYS=36, GOAL=100, KEY="xmas100-v1";
-var STOPS=[[9,"樹幹蓋滿"],[25,"四分之一"],[50,"一半"],[75,"四分之三"],[100,"樹頂的星星"]];
+/* [km, message when reached, what happens next] */
+var STOPS=[
+  [9,"樹幹蓋滿了，9 公里。","樹幹就蓋滿了。"],
+  [25,"第一個鈴鐺響了，25 公里。","第一個鈴鐺就會響。"],
+  [50,"第二個鈴鐺響了，50 公里，過一半了。","第二個鈴鐺就會響。"],
+  [75,"第三個鈴鐺響了，75 公里。","第三個鈴鐺就會響。"],
+  [100,"樹頂的星星亮了，100 公里到手。","就能點亮樹頂的星星。"]
+];
+var BELLS=[24,49,74], BELL=1.3, RING_MS=900;
 var C={paper:"#f3eee3",ink:"#1d2b26",soft:"#5d6a63",red:"#f0503c",green:"#00935a"};
 var POSTER='"Anton","Arial Narrow",Impact,sans-serif';
 var HAND='"LXGW WenKai TC","Klee One","BiauKai","DFKai-SB",serif';
@@ -417,13 +425,65 @@ function inkSector(ctx,x,y,r,start,end){
   }
   ctx.fill();
 }
+/* bells hang at 25 / 50 / 75 km in place of a ring. Drawn around the ring's centre, in units of k,
+   hung from a bow at (0,-.42k) so a swing pivots there. */
+function bellBody(ctx,k){
+  ctx.beginPath();
+  ctx.moveTo(-.42*k,.26*k);
+  ctx.bezierCurveTo(-.3*k,.2*k,-.25*k,.08*k,-.25*k,-.08*k);
+  ctx.bezierCurveTo(-.25*k,-.28*k,-.14*k,-.36*k,0,-.36*k);
+  ctx.bezierCurveTo(.14*k,-.36*k,.25*k,-.28*k,.25*k,-.08*k);
+  ctx.bezierCurveTo(.25*k,.08*k,.3*k,.2*k,.42*k,.26*k);
+  ctx.quadraticCurveTo(0,.36*k,-.42*k,.26*k);
+  ctx.closePath();
+}
+function bellFrame(ctx,x,y,k,angle){
+  ctx.translate(x,y-.42*k);ctx.rotate(angle);ctx.translate(0,.42*k);
+}
+// ms since bell i finished filling during this landing, or -1 when it is not ringing
+function ringT(i,km,motion){
+  if(!motion||motion.from>=i+1||km<i+1)return -1;
+  var t=motion.elapsed-((i-motion.first)*motion.gap+180);
+  return t>0&&t<RING_MS?t:-1;
+}
+function drawBell(ctx,x,y,u,t){
+  var k=u*BELL,fade=t<0?0:Math.exp(-t/300),angle=fade*.34*Math.sin(t/RING_MS*Math.PI*5),s;
+  ctx.save();
+  if(fade){
+    ctx.strokeStyle=C.ink;ctx.lineWidth=Math.max(1,u*.07);ctx.lineCap="round";ctx.globalAlpha=fade*.8;
+    for(s=-1;s<=1;s+=2){ctx.beginPath();ctx.arc(x,y,.54*k,(s>0?0:Math.PI)-.4,(s>0?0:Math.PI)+.4);ctx.stroke()}
+    ctx.globalAlpha=1;
+  }
+  bellFrame(ctx,x,y,k,angle);
+  ctx.fillStyle=C.green;
+  for(s=-1;s<=1;s+=2){
+    ctx.beginPath();ctx.moveTo(0,-.42*k);
+    ctx.bezierCurveTo(s*.12*k,-.62*k,s*.32*k,-.58*k,s*.27*k,-.45*k);
+    ctx.bezierCurveTo(s*.23*k,-.35*k,s*.1*k,-.37*k,0,-.42*k);
+    ctx.fill();
+  }
+  ctx.beginPath();ctx.arc(0,-.42*k,.06*k,0,6.2832);ctx.fill();
+  ctx.fillStyle=C.ink;ctx.beginPath();ctx.arc(0,.37*k,.075*k,0,6.2832);ctx.fill();
+  ctx.lineWidth=Math.max(1,u*.09);ctx.lineJoin="round";ctx.strokeStyle=C.ink;
+  bellBody(ctx,k);ctx.stroke();
+  ctx.restore();
+}
+function inkBell(ctx,x,y,u,t,p,start,end){
+  var k=u*BELL,fade=t<0?0:Math.exp(-t/300),angle=fade*.34*Math.sin(t/RING_MS*Math.PI*5);
+  ctx.save();
+  bellFrame(ctx,x,y,k,angle);ctx.translate(p.jx*u,p.jy*u);
+  bellBody(ctx,k);ctx.clip();
+  inkSector(ctx,0,0,k*.8,start,end);
+  ctx.restore();
+}
 function drawTree(ctx,cx,top,h,km,motion){
-  var u=h/18.4,dx=u*1.12,r=u*0.33,i,p,x,y,a,mile;
+  var u=h/18.4,dx=u*1.12,r=u*0.33,i,p,x,y,a,bell;
   ctx.save();
   for(i=0;i<SPOTS.length;i++){
-    p=SPOTS[i];mile=i===24||i===49||i===74;
-    ctx.lineWidth=Math.max(1,u*(mile?0.17:0.085));ctx.strokeStyle=mile?C.ink:C.green;
-    ctx.beginPath();ctx.arc(cx+p.x*dx,top+(p.y+0.5)*u,r,0,6.2832);ctx.stroke();
+    p=SPOTS[i];x=cx+p.x*dx;y=top+(p.y+0.5)*u;
+    if(BELLS.indexOf(i)>=0){drawBell(ctx,x,y,u,ringT(i,km,motion));continue}
+    ctx.lineWidth=Math.max(1,u*0.085);ctx.strokeStyle=C.green;
+    ctx.beginPath();ctx.arc(x,y,r,0,6.2832);ctx.stroke();
   }
   ctx.lineWidth=Math.max(1,u*0.085);ctx.strokeStyle=C.green;
   var sx=cx,sy=top+0.8*u,R=u*0.8;
@@ -434,16 +494,18 @@ function drawTree(ctx,cx,top,h,km,motion){
   if(km>=GOAL){ctx.globalAlpha=motion?clamp((motion.elapsed-motion.end+150)/150,0,1)*.92:.92;ctx.fill()}
   for(i=0;i<SPOTS.length;i++){
     a=clamp(km-i,0,1);if(a<=0)break;
-    p=SPOTS[i];x=cx+p.x*dx+p.jx*u;y=top+(p.y+0.5)*u+p.jy*u;
-    var radius=r*1.08*p.s;
+    p=SPOTS[i];bell=BELLS.indexOf(i)>=0;
+    x=cx+p.x*dx;y=top+(p.y+0.5)*u;
+    var radius=r*1.08*p.s,t=bell?ringT(i,km,motion):-1;
     var old=motion?clamp(motion.from-i,0,1):a;
     ctx.globalAlpha=p.a;
-    if(old>0)inkSector(ctx,x,y,radius,0,old);
+    if(old>0){if(bell)inkBell(ctx,x,y,u,t,p,0,old);else inkSector(ctx,x+p.jx*u,y+p.jy*u,radius,0,old)}
     if(old<a){
       var progress=clamp((motion.elapsed-(i-motion.first)*motion.gap)/180,0,1);
       var eased=1-Math.pow(1-progress,3);
       ctx.globalAlpha=p.a*eased;
-      inkSector(ctx,x,y,radius*(1+.06*(1-eased)),old,a);
+      if(bell)inkBell(ctx,x,y,u,t,p,old,a);
+      else inkSector(ctx,x+p.jx*u,y+p.jy*u,radius*(1+.06*(1-eased)),old,a);
     }
   }
   ctx.restore();
@@ -467,7 +529,8 @@ function landStamps(from,to){
   settleTree(from);
   var first=Math.floor(from),last=Math.ceil(to)-1;
   var gap=last>first?Math.min(60,180/(last-first)):0;
-  var duration=180+(last-first)*gap;
+  var fillEnd=180+(last-first)*gap,duration=fillEnd;
+  BELLS.forEach(function(b){if(b>=first&&b<=last&&to>=b+1)duration=Math.max(duration,(b-first)*gap+180+RING_MS)});
   var marker=$("inkTarget"),p=SPOTS[first];
   marker.style.top=(2+96*(p.y+.5)/18.4)+"%";
   marker.style.left=(50+96*p.x*1.12*1.1/18.4)+"%";
@@ -480,7 +543,7 @@ function landStamps(from,to){
     function frame(now){
       var elapsed=now-started;
       if(elapsed>=duration){paintTree(to);return}
-      paintTree(to,{from:from,first:first,gap:gap,end:duration,elapsed:elapsed});
+      paintTree(to,{from:from,first:first,gap:gap,end:fillEnd,elapsed:elapsed});
       animId=requestAnimationFrame(frame);
     }
     animId=requestAnimationFrame(frame);
@@ -611,7 +674,7 @@ $("logForm").addEventListener("submit",function(ev){
   var total=kmThrough(DAYS),gain=total-before,from=Math.min(before,GOAL),to=Math.min(total,GOAL);
   var hit=STOPS.filter(function(stop){return before<stop[0]&&total>=stop[0]}).pop();
   var added=to>from;
-  var msg=hit?"到「"+hit[1]+"」了，"+hit[0]+" 公里。":
+  var msg=hit?hit[1]:
     (gain>0?labelOf(sel)+" 多記了 "+Number(gain.toFixed(2))+" 公里。":"");
   if(thanked(sel))msg+=(msg?" ":"")+labelOf(sel)+" 的謝謝，記下了。";
   if(!msg)msg=labelOf(sel)+" 的里程已記下。";
@@ -665,10 +728,10 @@ function render(holdTree){
   for(i=0;i<STOPS.length;i++)if(total<STOPS[i][0]){stop=STOPS[i];break}
   if(stop){
     var remaining=Number((stop[0]-total).toFixed(2));
-    if(stop[0]===9)nx.textContent=total===0?"跑滿 9 公里，樹幹就蓋滿了。":"再跑 "+remaining+" 公里，樹幹就蓋滿了。";
-    else nx.textContent="再跑 "+remaining+" 公里，到下一站「"+stop[1]+"」。";
+    nx.textContent=total===0?"跑滿 9 公里，樹幹就蓋滿了。":"再跑 "+remaining+" 公里，"+stop[2];
   }else nx.textContent="100 公里到手，樹頂的星星是你的了。";
-  $("tree").setAttribute("aria-label","聖誕樹已蓋 "+Number(Math.min(total,GOAL).toFixed(2))+" 公里，目標 100 公里。");
+  var rung=BELLS.filter(function(b){return total>=b+1}).length;
+  $("tree").setAttribute("aria-label","聖誕樹已蓋 "+Number(Math.min(total,GOAL).toFixed(2))+" 公里，目標 100 公里；三個鈴鐺響了 "+rung+" 個。");
   for(i=1;i<=DAYS;i++){
     var e=entry(i),run=e.km>0,thx=thanked(i),c=$("cell"+i);
     var rest=!!state.entries[keyOf(i)]&&!run&&!thx;
